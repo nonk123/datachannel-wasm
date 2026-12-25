@@ -25,7 +25,6 @@
 #include <emscripten/emscripten.h>
 
 #include <iostream>
-#include <stdexcept>
 
 extern "C" {
 extern int rtcCreatePeerConnection(const char **pUrls, const char **pUsernames,
@@ -140,8 +139,6 @@ PeerConnection::PeerConnection(const Configuration &config) {
 	}
 	mId = rtcCreatePeerConnection(url_ptrs.data(), username_ptrs.data(), password_ptrs.data(),
 	                              config.iceServers.size());
-	if (!mId)
-		throw std::runtime_error("WebRTC not supported");
 
 	rtcSetUserPointer(mId, this);
 	rtcSetDataChannelCallback(mId, DataChannelCallback);
@@ -206,13 +203,7 @@ optional<Description> PeerConnection::remoteDescription() const {
 
 shared_ptr<DataChannel> PeerConnection::createDataChannel(const string &label,
                                                           DataChannelInit init) {
-	if (!mId)
-		throw std::runtime_error("Peer connection is closed");
-
 	const Reliability &reliability = init.reliability;
-	if (reliability.maxPacketLifeTime && reliability.maxRetransmits)
-		throw std::invalid_argument("Both maxPacketLifeTime and maxRetransmits are set");
-
 	int maxRetransmits = reliability.maxRetransmits ? int(*reliability.maxRetransmits) : -1;
 	int maxPacketLifeTime =
 	    reliability.maxPacketLifeTime ? int(reliability.maxPacketLifeTime->count()) : -1;
@@ -222,16 +213,10 @@ shared_ptr<DataChannel> PeerConnection::createDataChannel(const string &label,
 }
 
 void PeerConnection::setRemoteDescription(const Description &description) {
-	if (!mId)
-		throw std::runtime_error("Peer connection is closed");
-
 	rtcSetRemoteDescription(mId, string(description).c_str(), description.typeString().c_str());
 }
 
 void PeerConnection::addRemoteCandidate(const Candidate &candidate) {
-	if (!mId)
-		throw std::runtime_error("Peer connection is closed");
-
 	rtcAddRemoteCandidate(mId, candidate.candidate().c_str(), candidate.mid().c_str());
 }
 
