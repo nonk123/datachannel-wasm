@@ -1,5 +1,6 @@
 #pragma once
 
+void ensureDcInit();
 
 int rtcCreatePeerConnection(const char **pUrls, const char **pUsernames, const char **pPasswords, int nIceServers);
 void rtcDeletePeerConnection(int pc);
