@@ -21,27 +21,11 @@
  */
 
 #include "datachannel.hpp"
+#include "hacks.hpp"
 
 #include <emscripten/emscripten.h>
 
 #include <chrono>
-
-extern "C" {
-extern void rtcDeleteDataChannel(int dc);
-extern void rtcCloseDataChannel(int dc);
-extern int rtcGetDataChannelLabel(int dc, char *buffer, int size);
-extern int rtcGetDataChannelUnordered(int dc);
-extern int rtcGetDataChannelMaxPacketLifeTime(int dc);
-extern int rtcGetDataChannelMaxRetransmits(int dc);
-extern void rtcSetOpenCallback(int dc, void (*openCallback)(void *));
-extern void rtcSetErrorCallback(int dc, void (*errorCallback)(const char *, void *));
-extern void rtcSetMessageCallback(int dc, void (*messageCallback)(const char *, int, void *));
-extern void rtcSetBufferedAmountLowCallback(int dc, void (*bufferedAmountLowCallback)(void *));
-extern int rtcGetBufferedAmount(int dc);
-extern void rtcSetBufferedAmountLowThreshold(int dc, int threshold);
-extern int rtcSendMessage(int dc, const char *buffer, int size);
-extern void rtcSetUserPointer(int i, void *ptr);
-}
 
 namespace rtc {
 

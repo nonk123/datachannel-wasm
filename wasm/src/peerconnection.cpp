@@ -21,37 +21,11 @@
  */
 
 #include "peerconnection.hpp"
+#include "hacks.hpp"
 
 #include <emscripten/emscripten.h>
 
 #include <iostream>
-
-extern "C" {
-extern int rtcCreatePeerConnection(const char **pUrls, const char **pUsernames,
-                                   const char **pPasswords, int nIceServers);
-extern void rtcDeletePeerConnection(int pc);
-extern char *rtcGetLocalDescription(int pc);
-extern char *rtcGetLocalDescriptionType(int pc);
-extern char *rtcGetRemoteDescription(int pc);
-extern char *rtcGetRemoteDescriptionType(int pc);
-extern int rtcCreateDataChannel(int pc, const char *label, bool unordered, int maxRetransmits,
-                                int maxPacketLifeTime);
-extern void rtcSetDataChannelCallback(int pc, void (*dataChannelCallback)(int, void *));
-extern void rtcSetLocalDescriptionCallback(int pc,
-                                           void (*descriptionCallback)(const char *, const char *,
-                                                                       void *));
-extern void rtcSetLocalCandidateCallback(int pc, void (*candidateCallback)(const char *,
-                                                                           const char *, void *));
-extern void rtcSetStateChangeCallback(int pc, void (*stateChangeCallback)(int, void *));
-extern void rtcSetIceStateChangeCallback(int pc, void (*iceStateChangeCallback)(int, void *));
-extern void rtcSetGatheringStateChangeCallback(int pc,
-                                               void (*gatheringStateChangeCallback)(int, void *));
-extern void rtcSetSignalingStateChangeCallback(int pc,
-                                               void (*signalingStateChangeCallback)(int, void *));
-extern void rtcSetRemoteDescription(int pc, const char *sdp, const char *type);
-extern void rtcAddRemoteCandidate(int pc, const char *candidate, const char *mid);
-extern void rtcSetUserPointer(int i, void *ptr);
-}
 
 namespace rtc {
 
