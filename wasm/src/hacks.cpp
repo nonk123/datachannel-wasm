@@ -9,7 +9,7 @@ static void ensureRtcInit();
 int rtcCreatePeerConnection(const char **pUrls, const char **pUsernames, const char **pPasswords, int nIceServers) {
 	ensureRtcInit();
 
-	return EM_ASM_INT(({
+	return DC_EM_ASM_INT(R"JS(
 		const pUrls = $0;
 		const pUsernames = $1;
 		const pPasswords = $2;
@@ -48,13 +48,13 @@ int rtcCreatePeerConnection(const char **pUrls, const char **pUsernames, const c
 		};
 
 		return ctx.registerPeerConnection(new RTCPeerConnection(config));
-	}), pUrls, pUsernames, pPasswords, nIceServers);
+	)JS", pUrls, pUsernames, pPasswords, nIceServers);
 }
 
 void rtcDeletePeerConnection(int pc) {
 	ensureRtcInit();
 
-	EM_ASM(({
+	DC_EM_ASM(R"JS(
 		const ctx = globalThis.__dc_rtc;
 		const peerConnection = ctx.peerConnectionsMap[$0];
 		if (peerConnection) {
@@ -62,13 +62,13 @@ void rtcDeletePeerConnection(int pc) {
 			peerConnection.rtcUserDeleted = true;
 			delete ctx.peerConnectionsMap[$0];
 		}
-	}), pc);
+	)JS", pc);
 }
 
 char *rtcGetLocalDescription(int pc) {
 	ensureRtcInit();
 
-	return static_cast<char *>(EM_ASM_PTR(({
+	return static_cast<char *>(DC_EM_ASM_PTR(R"JS(
 		const pc = $0;
 
 		if (!pc)
@@ -84,13 +84,13 @@ char *rtcGetLocalDescription(int pc) {
 			return 0;
 
 		return globalThis.__dc.allocUTF8(localDescription.sdp);
-	}), pc));
+	)JS", pc));
 }
 
 char *rtcGetLocalDescriptionType(int pc) {
 	ensureRtcInit();
 
-	return static_cast<char *>(EM_ASM_PTR(({
+	return static_cast<char *>(DC_EM_ASM_PTR(R"JS(
 		const pc = $0;
 
 		if (!pc)
@@ -106,13 +106,13 @@ char *rtcGetLocalDescriptionType(int pc) {
 			return 0;
 
 		return globalThis.__dc.allocUTF8(localDescription.type);
-	}), pc));
+	)JS", pc));
 }
 
 char *rtcGetRemoteDescription(int pc) {
 	ensureRtcInit();
 
-	return static_cast<char *>(EM_ASM_PTR(({
+	return static_cast<char *>(DC_EM_ASM_PTR(R"JS(
 		const pc = $0;
 
 		if (!pc)
@@ -128,13 +128,13 @@ char *rtcGetRemoteDescription(int pc) {
 			return 0;
 
 		return globalThis.__dc.allocUTF8(remoteDescription.sdp);
-	}), pc));
+	)JS", pc));
 }
 
 char *rtcGetRemoteDescriptionType(int pc) {
 	ensureRtcInit();
 
-	return static_cast<char *>(EM_ASM_PTR(({
+	return static_cast<char *>(DC_EM_ASM_PTR(R"JS(
 		const pc = $0;
 
 		if (!pc)
@@ -150,13 +150,13 @@ char *rtcGetRemoteDescriptionType(int pc) {
 			return 0;
 
 		return globalThis.__dc.allocUTF8(remoteDescription.type);
-	}), pc));
+	)JS", pc));
 }
 
 int rtcCreateDataChannel(int pc, const char *label, bool unordered, int maxRetransmits, int maxPacketLifeTime) {
 	ensureRtcInit();
 
-	return EM_ASM_INT(({
+	return DC_EM_ASM_INT(R"JS(
 		const pc = $0;
 		const pLabel = $1;
 		const unordered = $2;
@@ -183,13 +183,13 @@ int rtcCreateDataChannel(int pc, const char *label, bool unordered, int maxRetra
 
 		const channel = peerConnection.createDataChannel(label, datachannelInit);
 		return ctx.registerDataChannel(channel);
-	}), pc, label, unordered ? 1 : 0, maxRetransmits, maxPacketLifeTime);
+	)JS", pc, label, unordered ? 1 : 0, maxRetransmits, maxPacketLifeTime);
 }
 
 void rtcSetDataChannelCallback(int pc, void (*dataChannelCallback)(int, void *)) {
 	ensureRtcInit();
 
-	EM_ASM(({
+	DC_EM_ASM(R"JS(
 		const pc = $0;
 		const cbPtr = $1;
 
@@ -209,13 +209,13 @@ void rtcSetDataChannelCallback(int pc, void (*dataChannelCallback)(int, void *))
 			const userPointer = peerConnection.rtcUserPointer || 0;
 			globalThis.__dc.getFn(cbPtr)(dc, userPointer);
 		};
-	}), pc, dataChannelCallback);
+	)JS", pc, dataChannelCallback);
 }
 
 void rtcSetLocalDescriptionCallback(int pc, void (*descriptionCallback)(const char *, const char *, void *)) {
 	ensureRtcInit();
 
-	EM_ASM(({
+	DC_EM_ASM(R"JS(
 		const pc = $0;
 		if (!pc)
 			return;
@@ -224,13 +224,13 @@ void rtcSetLocalDescriptionCallback(int pc, void (*descriptionCallback)(const ch
 		const peerConnection = ctx.peerConnectionsMap[pc];
 		if (peerConnection)
 			peerConnection.rtcDescriptionCallback = $1;
-	}), pc, descriptionCallback);
+	)JS", pc, descriptionCallback);
 }
 
 void rtcSetLocalCandidateCallback(int pc, void (*candidateCallback)(const char *, const char *, void *)) {
 	ensureRtcInit();
 
-	EM_ASM(({
+	DC_EM_ASM(R"JS(
 		const pc = $0;
 		if (!pc)
 			return;
@@ -239,13 +239,13 @@ void rtcSetLocalCandidateCallback(int pc, void (*candidateCallback)(const char *
 		const peerConnection = ctx.peerConnectionsMap[pc];
 		if (peerConnection)
 			peerConnection.rtcCandidateCallback = $1;
-	}), pc, candidateCallback);
+	)JS", pc, candidateCallback);
 }
 
 void rtcSetStateChangeCallback(int pc, void (*stateChangeCallback)(int, void *)) {
 	ensureRtcInit();
 
-	EM_ASM(({
+	DC_EM_ASM(R"JS(
 		const pc = $0;
 		if (!pc)
 			return;
@@ -254,13 +254,13 @@ void rtcSetStateChangeCallback(int pc, void (*stateChangeCallback)(int, void *))
 		const peerConnection = ctx.peerConnectionsMap[pc];
 		if (peerConnection)
 			peerConnection.rtcStateChangeCallback = $1;
-	}), pc, stateChangeCallback);
+	)JS", pc, stateChangeCallback);
 }
 
 void rtcSetIceStateChangeCallback(int pc, void (*iceStateChangeCallback)(int, void *)) {
 	ensureRtcInit();
 
-	EM_ASM(({
+	DC_EM_ASM(R"JS(
 		const pc = $0;
 		if (!pc)
 			return;
@@ -269,13 +269,13 @@ void rtcSetIceStateChangeCallback(int pc, void (*iceStateChangeCallback)(int, vo
 		const peerConnection = ctx.peerConnectionsMap[pc];
 		if (peerConnection)
 			peerConnection.rtcIceStateChangeCallback = $1;
-	}), pc, iceStateChangeCallback);
+	)JS", pc, iceStateChangeCallback);
 }
 
 void rtcSetGatheringStateChangeCallback(int pc, void (*gatheringStateChangeCallback)(int, void *)) {
 	ensureRtcInit();
 
-	EM_ASM(({
+	DC_EM_ASM(R"JS(
 		const pc = $0;
 		if (!pc)
 			return;
@@ -284,13 +284,13 @@ void rtcSetGatheringStateChangeCallback(int pc, void (*gatheringStateChangeCallb
 		const peerConnection = ctx.peerConnectionsMap[pc];
 		if (peerConnection)
 			peerConnection.rtcGatheringStateChangeCallback = $1;
-	}), pc, gatheringStateChangeCallback);
+	)JS", pc, gatheringStateChangeCallback);
 }
 
 void rtcSetSignalingStateChangeCallback(int pc, void (*signalingStateChangeCallback)(int, void *)) {
 	ensureRtcInit();
 
-	EM_ASM(({
+	DC_EM_ASM(R"JS(
 		const pc = $0;
 		if (!pc)
 			return;
@@ -299,13 +299,13 @@ void rtcSetSignalingStateChangeCallback(int pc, void (*signalingStateChangeCallb
 		const peerConnection = ctx.peerConnectionsMap[pc];
 		if (peerConnection)
 			peerConnection.rtcSignalingStateChangeCallback = $1;
-	}), pc, signalingStateChangeCallback);
+	)JS", pc, signalingStateChangeCallback);
 }
 
 void rtcSetRemoteDescription(int pc, const char *sdp, const char *type) {
 	ensureRtcInit();
 
-	EM_ASM(({
+	DC_EM_ASM(R"JS(
 		const pc = $0;
 		const ctx = globalThis.__dc_rtc;
 		const peerConnection = ctx.peerConnectionsMap[pc];
@@ -335,13 +335,13 @@ void rtcSetRemoteDescription(int pc, const char *sdp, const char *type) {
 			.catch(function(err) {
 				console.error(err);
 			});
-	}), pc, sdp, type);
+	)JS", pc, sdp, type);
 }
 
 void rtcAddRemoteCandidate(int pc, const char *candidate, const char *mid) {
 	ensureRtcInit();
 
-	EM_ASM(({
+	DC_EM_ASM(R"JS(
 		const pc = $0;
 		const ctx = globalThis.__dc_rtc;
 		const peerConnection = ctx.peerConnectionsMap[pc];
@@ -357,26 +357,26 @@ void rtcAddRemoteCandidate(int pc, const char *candidate, const char *mid) {
 			.catch(function(err) {
 				console.error(err);
 			});
-	}), pc, candidate, mid);
+	)JS", pc, candidate, mid);
 }
 
 void rtcDeleteDataChannel(int dc) {
 	ensureRtcInit();
 
-	EM_ASM(({
+	DC_EM_ASM(R"JS(
 		const ctx = globalThis.__dc_rtc;
 		const dataChannel = ctx.dataChannelsMap[$0];
 		if (dataChannel) {
 			dataChannel.rtcUserDeleted = true;
 			delete ctx.dataChannelsMap[$0];
 		}
-	}), dc);
+	)JS", dc);
 }
 
 void rtcCloseDataChannel(int dc) {
 	ensureRtcInit();
 
-	EM_ASM(({
+	DC_EM_ASM(R"JS(
 		const dc = $0;
 		if (!dc)
 			return;
@@ -385,13 +385,13 @@ void rtcCloseDataChannel(int dc) {
 		const dataChannel = ctx.dataChannelsMap[dc];
 		if (dataChannel)
 			dataChannel.close();
-	}), dc);
+	)JS", dc);
 }
 
 int rtcGetDataChannelLabel(int dc, char *buffer, int size) {
 	ensureRtcInit();
 
-	return EM_ASM_INT(({
+	return DC_EM_ASM_INT(R"JS(
 		const dc = $0;
 		const pBuffer = $1;
 		const size = $2;
@@ -416,13 +416,13 @@ int rtcGetDataChannelLabel(int dc, char *buffer, int size) {
 		}
 
 		return bytes.length;
-	}), dc, buffer, size);
+	)JS", dc, buffer, size);
 }
 
 int rtcGetDataChannelUnordered(int dc) {
 	ensureRtcInit();
 
-	return EM_ASM_INT(({
+	return DC_EM_ASM_INT(R"JS(
 		const dc = $0;
 		if (!dc)
 			return 0;
@@ -430,13 +430,13 @@ int rtcGetDataChannelUnordered(int dc) {
 		const ctx = globalThis.__dc_rtc;
 		const dataChannel = ctx.dataChannelsMap[dc];
 		return dataChannel ? (dataChannel.ordered ? 0 : 1) : 0;
-	}), dc);
+	)JS", dc);
 }
 
 int rtcGetDataChannelMaxPacketLifeTime(int dc) {
 	ensureRtcInit();
 
-	return EM_ASM_INT(({
+	return DC_EM_ASM_INT(R"JS(
 		const dc = $0;
 		if (!dc)
 			return -1;
@@ -447,13 +447,13 @@ int rtcGetDataChannelMaxPacketLifeTime(int dc) {
 			return -1;
 
 		return dataChannel.maxPacketLifeTime !== null ? dataChannel.maxPacketLifeTime : -1;
-	}), dc);
+	)JS", dc);
 }
 
 int rtcGetDataChannelMaxRetransmits(int dc) {
 	ensureRtcInit();
 
-	return EM_ASM_INT(({
+	return DC_EM_ASM_INT(R"JS(
 		const dc = $0;
 		if (!dc)
 			return -1;
@@ -464,13 +464,13 @@ int rtcGetDataChannelMaxRetransmits(int dc) {
 			return -1;
 
 		return dataChannel.maxRetransmits !== null ? dataChannel.maxRetransmits : -1;
-	}), dc);
+	)JS", dc);
 }
 
 void rtcSetOpenCallback(int dc, void (*openCallback)(void *)) {
 	ensureRtcInit();
 
-	EM_ASM(({
+	DC_EM_ASM(R"JS(
 		const dc = $0;
 		const cbPtr = $1;
 
@@ -491,13 +491,13 @@ void rtcSetOpenCallback(int dc, void (*openCallback)(void *)) {
 
 		if (dataChannel.readyState === 'open')
 			setTimeout(cb, 0);
-	}), dc, openCallback);
+	)JS", dc, openCallback);
 }
 
 void rtcSetErrorCallback(int dc, void (*errorCallback)(const char *, void *)) {
 	ensureRtcInit();
 
-	EM_ASM(({
+	DC_EM_ASM(R"JS(
 		const dc = $0;
 		const cbPtr = $1;
 
@@ -519,13 +519,13 @@ void rtcSetErrorCallback(int dc, void (*errorCallback)(const char *, void *)) {
 			dcHelper.getFn(cbPtr)(pError, userPointer);
 			dcHelper.free(pError);
 		};
-	}), dc, errorCallback);
+	)JS", dc, errorCallback);
 }
 
 void rtcSetMessageCallback(int dc, void (*messageCallback)(const char *, int, void *)) {
 	ensureRtcInit();
 
-	EM_ASM(({
+	DC_EM_ASM(R"JS(
 		const dc = $0;
 		const cbPtr = $1;
 
@@ -565,13 +565,13 @@ void rtcSetMessageCallback(int dc, void (*messageCallback)(const char *, int, vo
 			if (!dataChannel.rtcUserDeleted)
 				globalThis.__dc.getFn(cbPtr)(0, 0, dataChannel.rtcUserPointer || 0);
 		};
-	}), dc, messageCallback);
+	)JS", dc, messageCallback);
 }
 
 void rtcSetBufferedAmountLowCallback(int dc, void (*bufferedAmountLowCallback)(void *)) {
 	ensureRtcInit();
 
-	EM_ASM(({
+	DC_EM_ASM(R"JS(
 		const dc = $0;
 		const cbPtr = $1;
 
@@ -587,13 +587,13 @@ void rtcSetBufferedAmountLowCallback(int dc, void (*bufferedAmountLowCallback)(v
 			if (!dataChannel.rtcUserDeleted)
 				globalThis.__dc.getFn(cbPtr)(dataChannel.rtcUserPointer || 0);
 		};
-	}), dc, bufferedAmountLowCallback);
+	)JS", dc, bufferedAmountLowCallback);
 }
 
 int rtcGetBufferedAmount(int dc) {
 	ensureRtcInit();
 
-	return EM_ASM_INT(({
+	return DC_EM_ASM_INT(R"JS(
 		const dc = $0;
 		if (!dc)
 			return 0;
@@ -601,13 +601,13 @@ int rtcGetBufferedAmount(int dc) {
 		const ctx = globalThis.__dc_rtc;
 		const dataChannel = ctx.dataChannelsMap[dc];
 		return dataChannel ? dataChannel.bufferedAmount : 0;
-	}), dc);
+	)JS", dc);
 }
 
 void rtcSetBufferedAmountLowThreshold(int dc, int threshold) {
 	ensureRtcInit();
 
-	EM_ASM(({
+	DC_EM_ASM(R"JS(
 		const dc = $0;
 		if (!dc)
 			return;
@@ -616,13 +616,13 @@ void rtcSetBufferedAmountLowThreshold(int dc, int threshold) {
 		const dataChannel = ctx.dataChannelsMap[dc];
 		if (dataChannel)
 			dataChannel.bufferedAmountLowThreshold = $1;
-	}), dc, threshold);
+	)JS", dc, threshold);
 }
 
 int rtcSendMessage(int dc, const char *buffer, int size) {
 	ensureRtcInit();
 
-	return EM_ASM_INT(({
+	return DC_EM_ASM_INT(R"JS(
 		const dc = $0;
 		const pBuffer = $1;
 		const size = $2;
@@ -655,19 +655,19 @@ int rtcSendMessage(int dc, const char *buffer, int size) {
 			dataChannel.send(str);
 			return dcHelper.encoder.encode(str).length;
 		}
-	}), dc, buffer, size);
+	)JS", dc, buffer, size);
 }
 
 void rtcSetUserPointer(int i, void *ptr) {
 	ensureRtcInit();
 
-	EM_ASM(({
+	DC_EM_ASM(R"JS(
 		const ctx = globalThis.__dc_rtc;
 		if (ctx.peerConnectionsMap[$0])
 			ctx.peerConnectionsMap[$0].rtcUserPointer = $1;
 		if (ctx.dataChannelsMap[$0])
 			ctx.dataChannelsMap[$0].rtcUserPointer = $1;
-	}), i, ptr);
+	)JS", i, ptr);
 }
 
 void ensureDcInit() {
@@ -676,7 +676,7 @@ void ensureDcInit() {
 		return;
 	initialized = true;
 
-	EM_ASM(({
+	DC_EM_ASM(R"JS(
 		const decoder = new TextDecoder('utf-8');
 		const encoder = new TextEncoder();
 
@@ -755,7 +755,7 @@ void ensureDcInit() {
 				return decoder.decode(heap.slice(ptr, end));
 			},
 		};
-	}), &std::malloc, &std::free);
+	)JS", &std::malloc, &std::free);
 }
 
 static void ensureRtcInit() {
@@ -766,7 +766,7 @@ static void ensureRtcInit() {
 
 	ensureDcInit();
 
-	EM_ASM(({
+	DC_EM_ASM(R"JS(
 		const dc = globalThis.__dc;
 
 		const ctx = {
@@ -969,5 +969,5 @@ static void ensureRtcInit() {
 		};
 
 		globalThis.__dc_rtc = ctx;
-	}));
+	)JS");
 }

@@ -1,5 +1,11 @@
 #pragma once
 
+#include <emscripten/emscripten.h>
+
+#define DC_EM_ASM(code, ...) ((void)emscripten_asm_const_int(CODE_EXPR(code) _EM_ASM_PREP_ARGS(__VA_ARGS__)))
+#define DC_EM_ASM_INT(code, ...) emscripten_asm_const_int(CODE_EXPR(code) _EM_ASM_PREP_ARGS(__VA_ARGS__))
+#define DC_EM_ASM_PTR(code, ...) emscripten_asm_const_ptr(CODE_EXPR(code) _EM_ASM_PREP_ARGS(__VA_ARGS__))
+
 void ensureDcInit();
 
 int rtcCreatePeerConnection(const char **pUrls, const char **pUsernames, const char **pPasswords, int nIceServers);

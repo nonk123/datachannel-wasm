@@ -165,7 +165,7 @@ static void wsSetMessageCallback(int ws, void (*messageCallback)(const char *, i
 static int wsSendMessage(int ws, const char *buffer, int size){
 	ensureWsInit();
 
-	return EM_ASM_INT(({
+	return DC_EM_ASM_INT(R"JS(
         const ws = $0;
         const pBuffer = $1;
         const size = $2;
@@ -198,7 +198,7 @@ static int wsSendMessage(int ws, const char *buffer, int size){
             webSocket.send(str);
             return dc.encoder.encode(str).length;
         }
-    }), ws, buffer, size);
+    )JS", ws, buffer, size);
 }
 
 static char *wsGetWebSocketUrl(int ws){
@@ -251,12 +251,12 @@ static void ensureWsInit() {
 
 	ensureDcInit();
 
-	EM_ASM(({
+	DC_EM_ASM(R"JS(
 		globalThis.__dc_ws = {
 			map: {},
 			nextId: 1,
 		};
-	}));
+	)JS");
 }
 
 namespace rtc {
